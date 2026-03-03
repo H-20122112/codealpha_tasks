@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Fitness Tracker App</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; margin: 0; background: #f4f6f9; }
+header { background: #28a745; color: white; padding: 15px; text-align: center; font-size: 22px; }
+.container { padding: 20px; max-width: 800px; margin: auto; }
+.card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+input, select { width: 100%; padding: 8px; margin: 8px 0; }
+button { background: #28a745; color: white; border: none; padding: 10px; cursor: pointer; border-radius: 5px; }
+button:hover { background: #218838; }
+.progress-bar { background: #ddd; border-radius: 20px; overflow: hidden; margin-top: 10px; }
+.progress { height: 20px; background: #28a745; width: 0%; text-align: center; color: white; }
+</style>
+</head>
+<body>
+
+<header>🏋 Fitness Tracker Dashboard</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Add Daily Activity</h3>
+<input type="date" id="date">
+<input type="number" id="steps" placeholder="Steps">
+<input type="text" id="workout" placeholder="Workout Type">
+<input type="number" id="calories" placeholder="Calories Burned">
+<button onclick="addData()">Add Record</button>
+</div>
+
+<div class="card">
+<h3>Summary</h3>
+<p>Total Steps: <span id="totalSteps">0</span></p>
+<p>Total Calories: <span id="totalCalories">0</span></p>
+<div class="progress-bar">
+<div class="progress" id="stepProgress">0%</div>
+</div>
+</div>
+
+<div class="card">
+<h3>Weekly Steps Chart</h3>
+<canvas id="stepsChart"></canvas>
+</div>
+
+</div>
+
+<script>
+let records = JSON.parse(localStorage.getItem("fitnessData")) || [];
+
+function addData(){
+let date = document.getElementById("date").value;
+let steps = parseInt(document.getElementById("steps").value);
+let workout = document.getElementById("workout").value;
+let calories = parseInt(document.getElementById("calories").value);
+
+if(!date || !steps || !calories){
+alert("Please fill required fields");
+return;
+}
+
+records.push({date, steps, workout, calories});
+localStorage.setItem("fitnessData", JSON.stringify(records));
+updateDashboard();
+}
+
+function updateDashboard(){
+let totalSteps = records.reduce((sum, r)=>sum+r.steps,0);
+let totalCalories = records.reduce((sum, r)=>sum+r.calories,0);
+
+document.getElementById("totalSteps").innerText = totalSteps;
+document.getElementById("totalCalories").innerText = totalCalories;
+
+let goal = 10000;
+let percent = Math.min((totalSteps/goal)*100, 100);
+document.getElementById("stepProgress").style.width = percent + "%";
+document.getElementById("stepProgress").innerText = Math.floor(percent) + "%";
+
+updateChart();
+}
+
+let chart;
+function updateChart(){
+let ctx = document.getElementById("stepsChart").getContext("2d");
+let labels = records.map(r=>r.date);
+let data = records.map(r=>r.steps);
+
+if(chart) chart.destroy();
+
+chart = new Chart(ctx,{
+type:"bar",
+data:{
+labels:labels,
+datasets:[{
+label:"Steps",
+data:data,
+backgroundColor:"#28a745"
+}]
+}
+});
+}
+
+updateDashboard();
+</script>
+
+</body>
+</html>
