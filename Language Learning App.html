@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Language Learning App</title>
+<style>
+body { font-family: Arial; margin: 0; background: #f4f6f9; }
+header { background: #4A90E2; color: white; padding: 15px; text-align: center; font-size: 22px; }
+nav { display: flex; background: #333; }
+nav button { flex: 1; padding: 12px; border: none; background: #333; color: white; cursor: pointer; }
+nav button:hover { background: #555; }
+section { padding: 20px; display: none; }
+.active { display: block; }
+.card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+button.primary { background: #4A90E2; color: white; border: none; padding: 10px 15px; margin-top: 10px; border-radius: 5px; cursor: pointer; }
+button.primary:hover { background: #357ABD; }
+.quiz-option { display: block; margin: 8px 0; padding: 8px; background: #eee; border-radius: 5px; cursor: pointer; }
+.quiz-option:hover { background: #ddd; }
+</style>
+</head>
+<body>
+
+<header>🌍 Interactive Language Learning App</header>
+
+<nav>
+<button onclick="showSection('learn')">Learn</button>
+<button onclick="showSection('flashcards')">Flashcards</button>
+<button onclick="showSection('quiz')">Quiz</button>
+</nav>
+
+<section id="learn" class="active">
+<div class="card">
+<h2>Daily Lesson</h2>
+<p id="dailyWord"></p>
+<button class="primary" onclick="nextLesson()">Next Word</button>
+<button class="primary" onclick="speakWord()">🔊 Pronounce</button>
+</div>
+</section>
+
+<section id="flashcards">
+<div class="card">
+<h2>Flashcard</h2>
+<p id="flashcardText"></p>
+<button class="primary" onclick="flipCard()">Flip</button>
+<button class="primary" onclick="nextFlashcard()">Next</button>
+</div>
+</section>
+
+<section id="quiz">
+<div class="card">
+<h2>Quiz</h2>
+<p id="quizQuestion"></p>
+<div id="quizOptions"></div>
+<p id="quizResult"></p>
+<button class="primary" onclick="nextQuiz()">Next Question</button>
+</div>
+</section>
+
+<script>
+const words = [
+{word:"Hola", meaning:"Hello"},
+{word:"Gracias", meaning:"Thank you"},
+{word:"Amigo", meaning:"Friend"},
+{word:"Comida", meaning:"Food"},
+{word:"Escuela", meaning:"School"}
+];
+
+let currentIndex = 0;
+let flashIndex = 0;
+let quizIndex = 0;
+let score = 0;
+
+function showSection(id){
+document.querySelectorAll("section").forEach(sec=>sec.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function nextLesson(){
+currentIndex = (currentIndex + 1) % words.length;
+document.getElementById("dailyWord").innerText =
+words[currentIndex].word + " = " + words[currentIndex].meaning;
+saveProgress();
+}
+
+function speakWord(){
+let utterance = new SpeechSynthesisUtterance(words[currentIndex].word);
+speechSynthesis.speak(utterance);
+}
+
+function flipCard(){
+let card = document.getElementById("flashcardText");
+if(card.innerText === words[flashIndex].word){
+card.innerText = words[flashIndex].meaning;
+}else{
+card.innerText = words[flashIndex].word;
+}
+}
+
+function nextFlashcard(){
+flashIndex = (flashIndex + 1) % words.length;
+document.getElementById("flashcardText").innerText = words[flashIndex].word;
+}
+
+function loadQuiz(){
+let question = words[quizIndex];
+document.getElementById("quizQuestion").innerText = 
+"What is the meaning of '" + question.word + "'?";
+let optionsDiv = document.getElementById("quizOptions");
+optionsDiv.innerHTML = "";
+let options = [...words.map(w=>w.meaning)].sort(()=>0.5 - Math.random());
+options.forEach(option=>{
+let div = document.createElement("div");
+div.className = "quiz-option";
+div.innerText = option;
+div.onclick = ()=>checkAnswer(option);
+optionsDiv.appendChild(div);
+});
+}
+
+function checkAnswer(selected){
+if(selected === words[quizIndex].meaning){
+score++;
+document.getElementById("quizResult").innerText = "Correct! Score: " + score;
+}else{
+document.getElementById("quizResult").innerText = "Wrong! Correct answer: " + words[quizIndex].meaning;
+}
+saveProgress();
+}
+
+function nextQuiz(){
+quizIndex = (quizIndex + 1) % words.length;
+document.getElementById("quizResult").innerText = "";
+loadQuiz();
+}
+
+function saveProgress(){
+localStorage.setItem("languageAppScore", score);
+}
+
+function loadProgress(){
+let saved = localStorage.getItem("languageAppScore");
+if(saved) score = parseInt(saved);
+}
+
+loadProgress();
+nextLesson();
+nextFlashcard();
+loadQuiz();
+</script>
+
+</body>
+</html>
